@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Classroom English | 認字小遊戲</title>
+  <style>
+    :root{
+      --bg0:#070a12;
+      --bg1:#0b1020;
+      --card: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --good:#35d07f;
+      --bad:#ff5c7a;
+      --accent:#7aa2ff;
+      --accent2:#b6f0ff;
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 20px;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(122,162,255,.18), transparent 60%),
+        radial-gradient(900px 600px at 85% 15%, rgba(182,240,255,.12), transparent 55%),
+        radial-gradient(700px 600px at 50% 85%, rgba(53,208,127,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", Arial, sans-serif;
+      overflow-x:hidden;
+    }
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 16px 14px 42px; }
+    header{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      padding: 10px 6px 0;
+    }
+    .brand h1{
+      margin:0; font-size: 18px; letter-spacing:.2px; font-weight: 900;
+    }
+    .brand p{ margin:6px 0 0; color:var(--muted); font-size: 13px; line-height: 1.5; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px; border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+    .grid{ display:grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1.25fr .75fr; }
+      .brand h1{ font-size: 20px; }
+    }
+    .card{
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .toolbar{
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+      padding: 14px; border-bottom: 1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    }
+    .controls{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .control{ display:flex; flex-direction:column; gap:6px; min-width: 140px; }
+    label{ font-size:12px; color:var(--muted); }
+    select,input[type="number"],input[type="text"]{
+      appearance:none;
+      background: rgba(10,14,26,.65);
+      color: var(--text);
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 10px 10px;
+      outline:none;
+    }
+    input[type="number"]{ width: 120px; }
+    input[type="text"]{ width:100%; }
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    button{
+      border:none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(122,162,255,.95), rgba(182,240,255,.78));
+      color: #071021;
+      box-shadow: 0 12px 30px rgba(122,162,255,.18);
+      transition: transform .08s ease, filter .12s ease;
+    }
+    button:hover{ filter: brightness(1.03); }
+    button:active{ transform: translateY(1px) scale(.99); }
+    button.secondary{
+      background: rgba(10,14,26,.65);
+      color: var(--text);
+      border: 1px solid var(--stroke);
+      box-shadow:none;
+    }
+    button:disabled{ opacity:.55; cursor:not-allowed; }
+
+    .stage{ padding: 14px; display:flex; flex-direction:column; gap:12px; }
+    .prompt{
+      border-radius: 18px;
+      border: 1px solid rgba(122,162,255,.25);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      padding: 18px 14px;
+      text-align:center;
+      min-height: 104px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap: 8px;
+    }
+    .prompt .big{ font-size: 26px; font-weight: 1000; letter-spacing:.2px; line-height: 1.25; }
+    .prompt .sub{ font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .status{ display:flex; flex-wrap:wrap; gap:10px; }
+    .stat{
+      flex: 1 1 140px;
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.18);
+      padding: 10px 12px;
+    }
+    .stat .k{ font-size:12px; color: var(--muted); }
+    .stat .v{ font-size: 18px; font-weight: 1000; margin-top: 4px; }
+
+    .hint{ font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .kbd{
+      display:inline-block; padding: 1px 8px; border-radius: 10px;
+      border: 1px solid var(--stroke); background: rgba(0,0,0,.18);
+      font-size: 12px; color: var(--muted);
+      margin-left:4px;
+    }
+
+    .toast{
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.24);
+      padding: 10px 12px;
+      font-weight: 900;
+    }
+    .toast.good{ color: var(--good); }
+    .toast.bad{ color: var(--bad); }
+
+    .quizGrid{ display:grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px){ .quizGrid{ grid-template-columns: 1fr 1fr; } }
+    .opt{
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      padding: 12px 12px;
+      cursor:pointer;
+      user-select:none;
+      font-weight: 900;
+      line-height: 1.3;
+      transition: transform .08s ease, background .12s ease, border-color .12s ease;
+      min-height: 56px;
+      display:flex; align-items:center; justify-content:center;
+      text-align:center;
+    }
+    .opt:hover{ background: rgba(255,255,255,.09); }
+    .opt:active{ transform: translateY(1px); }
+    .opt.correct{ border-color: rgba(53,208,127,.55); background: rgba(53,208,127,.12); }
+    .opt.wrong{ border-color: rgba(255,92,122,.55); background: rgba(255,92,122,.12); }
+
+    .matchWrap{ display:grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 740px){ .matchWrap{ grid-template-columns: 1fr 1fr; } }
+    .colTitle{ font-size: 12px; color: var(--muted); margin: 4px 0 6px; }
+    .list{ display:flex; flex-direction:column; gap: 10px; }
+    .chip{
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      padding: 12px 12px;
+      cursor:pointer;
+      user-select:none;
+      font-weight: 900;
+      line-height: 1.25;
+      min-height: 52px;
+      display:flex; align-items:center; justify-content:center;
+      text-align:center;
+      transition: transform .08s ease, background .12s ease, border-color .12s ease;
+    }
+    .chip:hover{ background: rgba(255,255,255,.09); }
+    .chip:active{ transform: translateY(1px); }
+    .chip.selected{ border-color: rgba(122,162,255,.55); background: rgba(122,162,255,.12); }
+    .chip.done{ opacity:.55; cursor: default; }
+    .chip.ok{ border-color: rgba(53,208,127,.55); background: rgba(53,208,127,.12); }
+
+    /* Spelling panel */
+    .spellBox{
+      border-radius: 18px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.18);
+      padding: 12px;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .spellRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    .spellBtns{ display:flex; gap:10px; flex-wrap:wrap; }
+    .monoHint{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    /* Sidebar */
+    .inner{ padding: 14px; }
+    .sideBlock{ display:flex; flex-direction:column; gap: 12px; }
+    .sideBlock .box{ padding: 14px; border-top: 1px solid var(--stroke); }
+    .toggleRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .toggle{
+      flex: 1 1 210px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.16);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+    }
+    .toggle span{ font-size: 13px; color: var(--muted); }
+    .switch{
+      width: 44px; height: 26px; border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid var(--stroke);
+      position: relative;
+      flex: 0 0 auto;
+      cursor:pointer;
+    }
+    .switch::after{
+      content:"";
+      width: 20px; height: 20px; border-radius: 50%;
+      position:absolute; top: 2px; left: 2px;
+      background: rgba(255,255,255,.86);
+      transition: transform .16s ease;
+    }
+    .switch.on{ background: rgba(53,208,127,.18); border-color: rgba(53,208,127,.35); }
+    .switch.on::after{ transform: translateX(18px); background: rgba(255,255,255,.92); }
+
+    .foot{
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--stroke);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    /* Result modal */
+    .modal{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 9999;
+    }
+    .modal.show{ display:flex; }
+    .modalCard{
+      width: min(720px, 100%);
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      background:
+        radial-gradient(900px 420px at 20% 10%, rgba(122,162,255,.22), transparent 60%),
+        radial-gradient(700px 380px at 85% 0%, rgba(182,240,255,.16), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      box-shadow: 0 30px 90px rgba(0,0,0,.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .modalHead .t{
+      font-weight: 1000;
+      letter-spacing:.2px;
+    }
+    .modalBody{ padding: 16px; }
+    .scoreGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (min-width: 560px){
+      .scoreGrid{ grid-template-columns: 1fr 1fr; }
+    }
+    .scoreBox{
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      padding: 12px 14px;
+    }
+    .scoreBox .k{ font-size: 12px; color: var(--muted); }
+    .scoreBox .v{ font-size: 20px; font-weight: 1000; margin-top: 4px; }
+    .modalFoot{
+      padding: 14px 16px 16px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Classroom English｜認字小遊戲</h1>
+        <p>平板掃 QR code 直接玩：<b>中英配對</b>、<b>四選一</b>、<b>閃卡</b>、<b>Spelling</b>。回合結束會出現「成績卡」可截圖。</p>
+      </div>
+      <div class="pill">離線可用 · 不蒐集資料 · 2–5 分鐘一輪</div>
+    </header>
+
+    <div class="grid">
+      <!-- Main -->
+      <section class="card" aria-label="game">
+        <div class="toolbar">
+          <div class="controls">
+            <div class="control">
+              <label>遊戲</label>
+              <select id="game">
+                <option value="match">中英配對（Matching）</option>
+                <option value="quiz">四選一（Quiz）</option>
+                <option value="flash">閃卡（Flash）</option>
+                <option value="spelling">Spelling（看中文拼英文）</option>
+              </select>
+            </div>
+            <div class="control">
+              <label>出題方向</label>
+              <select id="direction">
+                <option value="en2zh">英 → 中</option>
+                <option value="zh2en">中 → 英</option>
+              </select>
+            </div>
+            <div class="control">
+              <label>每回合題數</label>
+              <select id="roundSize">
+                <option value="6">6</option>
+                <option value="8" selected>8</option>
+                <option value="10">10</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+            <div class="control" id="secWrap">
+              <label>閃卡秒數</label>
+              <input id="sec" type="number" min="1" max="6" value="2" />
+            </div>
+          </div>
+
+          <div class="btns">
+            <button id="start">開始</button>
+            <button id="next" class="secondary" disabled>下一題</button>
+            <button id="reset" class="secondary">重置成績</button>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="prompt">
+            <div class="big" id="promptBig">按「開始」</div>
+            <div class="sub" id="promptSub">提示：Quiz 可點選答案；Matching 先點左再點右；Spelling 看中文輸入英文句子。</div>
+          </div>
+
+          <div class="status">
+            <div class="stat"><div class="k">題數</div><div class="v" id="sCount">0</div></div>
+            <div class="stat"><div class="k">正確</div><div class="v" id="sCorrect">0</div></div>
+            <div class="stat"><div class="k">連對</div><div class="v" id="sStreak">0</div></div>
+            <div class="stat"><div class="k">正確率</div><div class="v" id="sAcc">—</div></div>
+          </div>
+
+          <div id="toast" class="toast" style="display:none;"></div>
+
+          <!-- Panels -->
+          <div id="panelQuiz" style="display:none;">
+            <div class="quizGrid" id="quizGrid"></div>
+            <div class="hint" style="margin-top:10px;">
+              快捷鍵：<span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 選項 ｜ <span class="kbd">N</span> 下一題
+            </div>
+          </div>
+
+          <div id="panelMatch" style="display:none;">
+            <div class="matchWrap">
+              <div>
+                <div class="colTitle" id="colL">左邊</div>
+                <div class="list" id="leftList"></div>
+              </div>
+              <div>
+                <div class="colTitle" id="colR">右邊</div>
+                <div class="list" id="rightList"></div>
+              </div>
+            </div>
+            <div class="hint" style="margin-top:10px;">
+              玩法：先點一張卡（會亮起），再去點另一欄對應的卡。配對成功會變綠色。全部完成會跳出成績卡。
+            </div>
+          </div>
+
+          <div id="panelFlash" style="display:none;">
+            <div class="hint">
+              閃卡模式：句子會顯示 <b id="secShow">2</b> 秒後自動遮住。學生大聲念/心中默讀即可（2–5 分鐘最方便）。
+            </div>
+            <div class="hint" style="margin-top:8px;">
+              可搭配：老師口令「Read it! / Say it!」或學生自己念三次。完成本回合會跳出成績卡（顯示完成與用時）。
+            </div>
+          </div>
+
+          <div id="panelSpelling" style="display:none;">
+            <div class="spellBox">
+              <div class="hint">Spelling：看「中文提示」→ 輸入「完整英文句子」。</div>
+              <input id="spellInput" type="text" placeholder="Type the English sentence here..." autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <div class="spellRow">
+                <div class="spellBtns">
+                  <button id="spellCheck">檢查</button>
+                  <button id="spellHintBtn" class="secondary">Hint</button>
+                  <button id="spellReveal" class="secondary">看答案</button>
+                </div>
+                <div class="hint">快捷鍵：<span class="kbd">Enter</span> 檢查｜<span class="kbd">N</span> 下一題</div>
+              </div>
+              <div class="monoHint" id="spellHint"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          🔊 可選語音：右側可開啟 TTS（裝置支援才會出聲）。<br/>
+          你也可以用網址參數鎖定模式，例如：<span class="kbd">?game=quiz&dir=zh2en&n=8</span>、<span class="kbd">?game=spelling&n=8</span>、<span class="kbd">?game=flash&sec=2</span>
+        </div>
+      </section>
+
+      <!-- Side -->
+      <aside class="card" aria-label="settings">
+        <div class="inner sideBlock">
+          <div style="font-weight:1000;font-size:14px;">小工具</div>
+
+          <div class="toggleRow">
+            <div class="toggle">
+              <span>語音朗讀（TTS）</span>
+              <div id="ttsSwitch" class="switch" role="switch" aria-checked="false" tabindex="0"></div>
+            </div>
+            <div class="toggle">
+              <span>答對自動下一題（Quiz/Spelling）</span>
+              <div id="autoNextSwitch" class="switch on" role="switch" aria-checked="true" tabindex="0"></div>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="hint">
+              ✅ 題庫已包含你圖片中的句子（課室英語、體育課、指令與禮貌用語）。<br/>
+              ✅ 每回合結束會跳出「成績卡」：含日期時間、用時、正確率（可截圖交作業）。
+            </div>
+          </div>
+
+          <div class="box">
+            <div style="font-weight:1000;margin-bottom:6px;">使用提醒（給學生）</div>
+            <div class="hint">
+              1) 掃 QR code 打開<br/>
+              2) 點「開始」<br/>
+              3) Quiz：選答案｜Matching：配對｜Flash：看＋念｜Spelling：輸入英文<br/>
+              4) 看到成績卡 → 截圖交作業
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Result Modal (for screenshot) -->
+  <div id="resultModal" class="modal" role="dialog" aria-modal="true" aria-label="result">
+    <div class="modalCard" id="resultCard">
+      <div class="modalHead">
+        <div class="t">✅ 本回合成績卡（請截圖）</div>
+        <button id="closeModal" class="secondary" style="padding:8px 10px;">關閉</button>
+      </div>
+      <div class="modalBody">
+        <div class="hint" id="resultLine1"></div>
+        <div class="hint" id="resultLine2" style="margin-top:6px;"></div>
+
+        <div class="scoreGrid">
+          <div class="scoreBox">
+            <div class="k">回合題數</div>
+            <div class="v" id="rTotal">—</div>
+          </div>
+          <div class="scoreBox">
+            <div class="k">回合正確</div>
+            <div class="v" id="rCorrect">—</div>
+          </div>
+          <div class="scoreBox">
+            <div class="k">回合正確率</div>
+            <div class="v" id="rAcc">—</div>
+          </div>
+          <div class="scoreBox">
+            <div class="k">本回合用時</div>
+            <div class="v" id="rTime">—</div>
+          </div>
+        </div>
+
+        <div class="hint" style="margin-top:12px;">
+          📌 提醒：請用平板截圖（iPad：上鍵+音量鍵 / Android：電源+音量下）上傳即可。
+        </div>
+      </div>
+      <div class="modalFoot">
+        <button id="playAgain">再玩一輪</button>
+        <button id="closeModal2" class="secondary">關閉</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------------------------
+   題庫：包含你圖片中的句子
+   --------------------------- */
+const BANK = [
+  // 圖 1
+  { en:"Stand up.", zh:"起立。" },
+  { en:"Sit down.", zh:"坐下。" },
+  { en:"Listen!", zh:"聽！" },
+  { en:"Look at me.", zh:"看我。" },
+  { en:"Here.", zh:"這裡。" },
+  { en:"Attention!", zh:"注意！" },
+  { en:"Quiet, please.", zh:"請安靜。" },
+  { en:"Line up.", zh:"排隊。" },
+
+  // 圖 2
+  { en:"Raise your hand.", zh:"舉手。" },
+  { en:"Put down your hand.", zh:"放下手。" },
+  { en:"Take out your book.", zh:"拿出課本。" },
+  { en:"Put away your book.", zh:"收好課本。" },
+  { en:"Open your book.", zh:"打開課本。" },
+  { en:"Close your book.", zh:"合上課本。" },
+  { en:"Come here, please.", zh:"請過來。" },
+  { en:"Go back to your seat.", zh:"回到座位。" },
+
+  // 圖 3
+  { en:"Are you ready?", zh:"準備好了嗎？" },
+  { en:"Go!", zh:"開始！" },
+  { en:"Stop.", zh:"停止。" },
+  { en:"Let’s count.", zh:"我們來數數。" },
+  { en:"Let’s play.", zh:"我們來玩。" },
+  { en:"Time’s up.", zh:"時間到。" },
+  { en:"Please repeat after me.", zh:"請跟我唸。" },
+  { en:"Read aloud.", zh:"大聲朗讀。" },
+
+  // 圖 4
+  { en:'Point to the word "cat."', zh:'指出單字「cat」。' },
+  { en:'Circle the word "cat."', zh:'圈起單字「cat」。' },
+  { en:'Spell the word "cat."', zh:'拼出單字「cat」。' },
+  { en:'Write down the word "cat."', zh:'寫下單字「cat」。' },
+  { en:"Please turn to page 25.", zh:"請翻到第25頁。" },
+  { en:"It’s your turn.", zh:"輪到你了。" },
+  { en:"May I go to the restroom?", zh:"我可以去上廁所嗎？" },
+  { en:"May I come in?", zh:"我可以進來嗎？" },
+];
+
+/* ---------------------------
+   工具
+   --------------------------- */
+const $ = (id)=>document.getElementById(id);
+const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+const shuffle = (arr)=>{
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+};
+const pickN = (arr,n)=>shuffle(arr).slice(0,n);
+
+function setToast(msg,type){
+  const t=$("toast");
+  if(!msg){ t.style.display="none"; t.textContent=""; t.className="toast"; return; }
+  t.style.display="block";
+  t.textContent=msg;
+  t.className="toast" + (type==="good" ? " good" : type==="bad" ? " bad" : "");
+}
+
+function normSentence(s){
+  // 對拼字/句子容錯：忽略大小寫、連續空格、句尾標點（.!?）
+  return (s||"")
+    .trim()
+    .replace(/\s+/g," ")
+    .replace(/[“”]/g,'"')
+    .replace(/[’]/g,"'")
+    .replace(/[.?!]+$/g,"")
+    .toLowerCase();
+}
+
+function formatDuration(ms){
+  const sec = Math.max(0, Math.round(ms/1000));
+  const m = Math.floor(sec/60);
+  const s = sec%60;
+  return (m>0) ? `${m}分${String(s).padStart(2,"0")}秒` : `${s}秒`;
+}
+
+/* ---------------------------
+   TTS（可關）
+   --------------------------- */
+let ttsOn=false;
+function speak(text){
+  if(!ttsOn) return;
+  if(!("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.rate=0.95; u.pitch=1.0;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------------------------
+   全域成績（累積）
+   --------------------------- */
+let stats = { count:0, correct:0, streak:0 };
+function updateStats(){
+  $("sCount").textContent = stats.count;
+  $("sCorrect").textContent = stats.correct;
+  $("sStreak").textContent = stats.streak;
+  $("sAcc").textContent = stats.count ? Math.round((stats.correct/stats.count)*100) + "%" : "—";
+  localStorage.setItem("ce_stats_v2", JSON.stringify(stats));
+}
+function loadStats(){
+  try{
+    const s=JSON.parse(localStorage.getItem("ce_stats_v2")||"null");
+    if(s && typeof s.count==="number") stats=s;
+  }catch(e){}
+  updateStats();
+}
+
+/* ---------------------------
+   回合狀態（成績卡用）
+   --------------------------- */
+let round = {
+  pool: [],
+  idx: 0,
+  game: "match",
+  dir: "en2zh",
+  n: 8,
+  sec: 2,
+  startTs: 0,
+  rCount: 0,     // 本回合嘗試次數
+  rCorrect: 0    // 本回合正確次數
+};
+
+function resetRoundScore(){
+  round.rCount = 0;
+  round.rCorrect = 0;
+  round.startTs = performance.now();
+}
+
+function showResultModal({modeLabel, completedOnly=false}){
+  const endTs = performance.now();
+  const used = formatDuration(endTs - round.startTs);
+  const now = new Date();
+  const stamp = now.toLocaleString("zh-Hant", { hour12:false });
+
+  $("resultLine1").textContent = `模式：${modeLabel}　｜　時間：${stamp}`;
+  $("resultLine2").textContent = `提示：把這張畫面截圖，上傳即可。`;
+
+  const total = completedOnly ? round.n : round.rCount;
+  const correct = completedOnly ? round.n : round.rCorrect;
+  const acc = completedOnly ? "完成" : (total ? Math.round((correct/total)*100)+"%" : "—");
+
+  $("rTotal").textContent = String(total);
+  $("rCorrect").textContent = String(correct);
+  $("rAcc").textContent = acc;
+  $("rTime").textContent = used;
+
+  $("resultModal").classList.add("show");
+}
+
+function closeModal(){
+  $("resultModal").classList.remove("show");
+}
+
+/* ---------------------------
+   題目提示（依 direction）
+   --------------------------- */
+function getPrompt(item){
+  if(round.dir==="en2zh") return { q:item.en, a:item.zh, speak:item.en };
+  return { q:item.zh, a:item.en, speak:item.en };
+}
+
+/* ---------------------------
+   UI Panels
+   --------------------------- */
+let flashTimer=null;
+
+function setPanels(game){
+  $("panelQuiz").style.display = (game==="quiz") ? "block" : "none";
+  $("panelMatch").style.display = (game==="match") ? "block" : "none";
+  $("panelFlash").style.display = (game==="flash") ? "block" : "none";
+  $("panelSpelling").style.display = (game==="spelling") ? "block" : "none";
+  $("secWrap").style.display = (game==="flash") ? "block" : "none";
+}
+
+function startRound(){
+  clearTimeout(flashTimer);
+
+  round.game = $("game").value;
+  round.dir = $("direction").value;
+  round.n = clamp(Number($("roundSize").value), 4, 12);
+  round.sec = clamp(Number($("sec").value||2),1,6);
+
+  setPanels(round.game);
+  $("secShow").textContent = round.sec;
+
+  round.pool = pickN(BANK, Math.min(round.n, BANK.length));
+  round.idx = 0;
+
+  resetRoundScore();
+  $("next").disabled = false;
+  setToast("", null);
+
+  showCurrent();
+}
+
+function endRound(){
+  $("next").disabled = true;
+
+  const label =
+    round.game==="quiz" ? "四選一（Quiz）"
+    : round.game==="match" ? "中英配對（Matching）"
+    : round.game==="flash" ? "閃卡（Flash）"
+    : "Spelling（拼字）";
+
+  // Flash 沒有判定正確/錯誤，就用「完成」呈現
+  if(round.game==="flash"){
+    showResultModal({modeLabel: label, completedOnly:true});
+  }else{
+    showResultModal({modeLabel: label, completedOnly:false});
+  }
+}
+
+function showCurrent(){
+  clearTimeout(flashTimer);
+
+  // 若 quiz/flash/spelling 已到尾端 -> 結束回合
+  if(["quiz","flash","spelling"].includes(round.game) && round.idx >= round.pool.length){
+    endRound();
+    return;
+  }
+
+  const item = round.pool[round.idx % round.pool.length];
+  const p = getPrompt(item);
+
+  $("promptBig").textContent = p.q;
+  $("promptSub").textContent =
+    round.game==="match" ? "配對：先點左邊，再點右邊。"
+    : round.game==="quiz" ? `四選一：第 ${round.idx+1} / ${round.pool.length} 題`
+    : round.game==="spelling" ? `Spelling：第 ${round.idx+1} / ${round.pool.length} 題（看中文→拼英文）`
+    : `閃卡：第 ${round.idx+1} / ${round.pool.length} 題（顯示後會遮住）`;
+
+  if(round.game==="quiz"){
+    renderQuiz(item);
+  }else if(round.game==="match"){
+    renderMatch();
+  }else if(round.game==="spelling"){
+    renderSpelling(item);
+  }else{
+    // flash
+    speak(p.speak);
+    flashTimer=setTimeout(()=>{
+      $("promptBig").textContent = "（遮住了）";
+      $("promptSub").textContent = "請在心裡默念 / 大聲念出剛剛的句子";
+    }, round.sec*1000);
+  }
+}
+
+function nextQuestion(){
+  clearTimeout(flashTimer);
+  round.idx += 1;
+  setToast("", null);
+
+  // flash：每下一題視為完成一題
+  if(round.game==="flash"){
+    // 本回合不算對錯，成績卡用「完成」
+  }
+
+  showCurrent();
+}
+
+/* ---------------------------
+   Quiz：四選一
+   --------------------------- */
+let lastQuizLocked=false;
+
+function renderQuiz(correctItem){
+  lastQuizLocked=false;
+  const grid=$("quizGrid");
+  grid.innerHTML="";
+
+  const correct = getPrompt(correctItem).a;
+  const distractPool = BANK.filter(x => getPrompt(x).a !== correct);
+  const opts = shuffle([correct, ...pickN(distractPool,3).map(x=>getPrompt(x).a)]);
+
+  opts.forEach((txt)=>{
+    const div=document.createElement("div");
+    div.className="opt";
+    div.textContent = txt;
+    div.onclick = ()=>chooseOption(div, txt, correct);
+    grid.appendChild(div);
+  });
+}
+
+function chooseOption(el, chosen, correct){
+  if(lastQuizLocked) return;
+  lastQuizLocked=true;
+
+  // 回合統計
+  round.rCount += 1;
+  // 全域統計
+  stats.count += 1;
+
+  const children=[...$("quizGrid").children];
+  children.forEach(x=>x.classList.remove("correct","wrong"));
+
+  if(normSentence(chosen)===normSentence(correct)){
+    round.rCorrect += 1;
+    stats.correct += 1;
+    stats.streak += 1;
+    el.classList.add("correct");
+    setToast("✅ Correct!", "good");
+    updateStats();
+
+    // 語音：念英文（題目那句）
+    const item = round.pool[round.idx % round.pool.length];
+    speak(getPrompt(item).speak);
+
+    const auto = $("autoNextSwitch").classList.contains("on");
+    setTimeout(()=>{
+      lastQuizLocked=false;
+      if(auto){
+        round.idx += 1;
+        showCurrent();
+      }
+    }, 520);
+  }else{
+    stats.streak = 0;
+    el.classList.add("wrong");
+    children.forEach(x=>{
+      if(normSentence(x.textContent)===normSentence(correct)) x.classList.add("correct");
+    });
+    setToast("❌ Not yet. 正確答案是綠色", "bad");
+    updateStats();
+
+    const item = round.pool[round.idx % round.pool.length];
+    speak(getPrompt(item).speak);
+
+    setTimeout(()=>{ lastQuizLocked=false; }, 600);
+  }
+}
+
+/* ---------------------------
+   Matching：中英配對（同回合 n 題）
+   結束條件：全部配完 -> 成績卡
+   --------------------------- */
+let matchState = {
+  leftPicked: null,
+  rightPicked: null,
+  solved: new Set()
+};
+
+function renderMatch(){
+  matchState.leftPicked=null;
+  matchState.rightPicked=null;
+  matchState.solved=new Set();
+
+  const L=$("leftList");
+  const R=$("rightList");
+  L.innerHTML=""; R.innerHTML="";
+
+  const items = round.pool;
+  const leftTexts = items.map(it => round.dir==="en2zh" ? it.en : it.zh);
+  const rightTexts= items.map(it => round.dir==="en2zh" ? it.zh : it.en);
+
+  const left = leftTexts.map((t,i)=>({ key:i, text:t }));
+  const right= shuffle(rightTexts.map((t,i)=>({ key:i, text:t })));
+
+  $("colL").textContent = round.dir==="en2zh" ? "English" : "中文";
+  $("colR").textContent = round.dir==="en2zh" ? "中文" : "English";
+
+  left.forEach(obj=>{
+    const d=document.createElement("div");
+    d.className="chip";
+    d.textContent=obj.text;
+    d.onclick=()=>pickMatch("L", obj.key, d);
+    L.appendChild(d);
+  });
+
+  right.forEach(obj=>{
+    const d=document.createElement("div");
+    d.className="chip";
+    d.textContent=obj.text;
+    d.onclick=()=>pickMatch("R", obj.key, d);
+    R.appendChild(d);
+  });
+
+  setToast("配對完成 0 / " + items.length, null);
+}
+
+function pickMatch(side, key, el){
+  const tag = side + ":" + key;
+  if(matchState.solved.has(tag)) return;
+
+  const list = (side==="L") ? [...$("leftList").children] : [...$("rightList").children];
+  list.forEach(x=>x.classList.remove("selected"));
+  el.classList.add("selected");
+
+  if(side==="L"){
+    matchState.leftPicked = { key, el };
+    if(round.dir==="en2zh") speak(round.pool[key].en);
+  }else{
+    matchState.rightPicked = { key, el };
+    if(round.dir==="zh2en") speak(round.pool[key].en);
+  }
+
+  if(matchState.leftPicked && matchState.rightPicked){
+    // 回合/全域統計：一次嘗試算一題
+    round.rCount += 1;
+    stats.count += 1;
+
+    const ok = matchState.leftPicked.key === matchState.rightPicked.key;
+
+    if(ok){
+      round.rCorrect += 1;
+      stats.correct += 1;
+      stats.streak += 1;
+
+      matchState.leftPicked.el.classList.remove("selected");
+      matchState.rightPicked.el.classList.remove("selected");
+
+      matchState.leftPicked.el.classList.add("ok","done");
+      matchState.rightPicked.el.classList.add("ok","done");
+
+      matchState.solved.add("L:"+matchState.leftPicked.key);
+      matchState.solved.add("R:"+matchState.rightPicked.key);
+
+      const solvedPairs = matchState.solved.size / 2;
+      setToast("✅ 配對成功！完成 " + solvedPairs + " / " + round.pool.length, "good");
+
+      updateStats();
+
+      // 全部完成 -> 結束回合
+      if(solvedPairs >= round.pool.length){
+        setTimeout(()=>endRound(), 550);
+      }
+    }else{
+      stats.streak = 0;
+      setToast("❌ 不對喔，再試一次", "bad");
+      updateStats();
+
+      matchState.leftPicked.el.classList.remove("selected");
+      matchState.rightPicked.el.classList.remove("selected");
+    }
+
+    matchState.leftPicked=null;
+    matchState.rightPicked=null;
+  }
+}
+
+/* ---------------------------
+   Spelling：看中文拼英文句子
+   - 題目顯示：中文（固定）
+   - 答案：英文句子（BANK.en）
+   - Hint：顯示「每個字第一個字母 + _ _ _」
+   --------------------------- */
+let spellingKey = ""; // 本題正確英文
+function makeHintSentence(en){
+  const words = (en||"").trim().split(/\s+/);
+  return words.map(w=>{
+    const clean = w.replace(/[.?!,"]/g,"");
+    if(!clean) return w;
+    const first = clean[0];
+    const rest = Math.max(0, clean.length-1);
+    const underscores = "_".repeat(Math.min(rest, 8));
+    // 保留原本標點（句尾）
+    const punct = w.match(/[.?!,"]+$/)?.[0] || "";
+    return first + underscores + punct;
+  }).join(" ");
+}
+
+function renderSpelling(item){
+  // 題目：中文提示
+  $("promptBig").textContent = item.zh;
+  $("promptSub").textContent = `Spelling：第 ${round.idx+1} / ${round.pool.length} 題（輸入英文句子）`;
+
+  spellingKey = item.en;
+  $("spellInput").value = "";
+  $("spellHint").textContent = "";
+  $("spellInput").focus();
+
+  // 語音：念英文一次（可選）
+  speak(item.en);
+}
+
+function checkSpelling(){
+  const typed = $("spellInput").value;
+  // 回合/全域統計：按一次檢查算一次嘗試
+  round.rCount += 1;
+  stats.count += 1;
+
+  const ok = normSentence(typed) === normSentence(spellingKey);
+
+  if(ok){
+    round.rCorrect += 1;
+    stats.correct += 1;
+    stats.streak += 1;
+    setToast("✅ Correct spelling!", "good");
+    updateStats();
+
+    const auto = $("autoNextSwitch").classList.contains("on");
+    setTimeout(()=>{
+      if(auto){
+        round.idx += 1;
+        showCurrent();
+      }
+    }, 520);
+  }else{
+    stats.streak = 0;
+    setToast("❌ Not yet. 可以按 Hint 或 看答案", "bad");
+    updateStats();
+  }
+}
+
+function revealSpelling(){
+  $("spellHint").textContent = "Answer: " + spellingKey;
+  setToast("已顯示答案", null);
+}
+
+function hintSpelling(){
+  $("spellHint").textContent = "Hint: " + makeHintSentence(spellingKey);
+  setToast("已顯示提示", null);
+}
+
+/* ---------------------------
+   Switches
+   --------------------------- */
+function toggleSwitch(el){
+  el.classList.toggle("on");
+  el.setAttribute("aria-checked", el.classList.contains("on") ? "true" : "false");
+}
+
+$("ttsSwitch").addEventListener("click", ()=>{
+  toggleSwitch($("ttsSwitch"));
+  ttsOn = $("ttsSwitch").classList.contains("on");
+  setToast(ttsOn ? "🔊 已開啟語音" : "🔇 已關閉語音", null);
+});
+
+$("ttsSwitch").addEventListener("keydown", (e)=>{
+  if(e.key==="Enter" || e.key===" "){
+    e.preventDefault(); $("ttsSwitch").click();
+  }
+});
+
+$("autoNextSwitch").addEventListener("click", ()=>toggleSwitch($("autoNextSwitch")));
+
+/* ---------------------------
+   Buttons & Keys
+   --------------------------- */
+$("start").addEventListener("click", startRound);
+$("next").addEventListener("click", nextQuestion);
+
+$("reset").addEventListener("click", ()=>{
+  stats = { count:0, correct:0, streak:0 };
+  updateStats();
+  setToast("已重置成績", null);
+});
+
+$("spellCheck").addEventListener("click", checkSpelling);
+$("spellReveal").addEventListener("click", revealSpelling);
+$("spellHintBtn").addEventListener("click", hintSpelling);
+
+document.addEventListener("keydown", (e)=>{
+  // N 下一題（有 next 時）
+  if(e.key.toLowerCase()==="n" && !$("next").disabled){
+    nextQuestion();
+  }
+
+  // Quiz 快捷鍵 1-4
+  if($("panelQuiz").style.display==="block"){
+    const k=e.key;
+    if(["1","2","3","4"].includes(k)){
+      const idx=Number(k)-1;
+      const el=$("quizGrid").children[idx];
+      if(el) el.click();
+    }
+  }
+
+  // Spelling：Enter 檢查
+  if($("panelSpelling").style.display==="block" && e.key==="Enter"){
+    // 避免在 modal 開啟時觸發
+    if(!$("resultModal").classList.contains("show")){
+      e.preventDefault();
+      checkSpelling();
+    }
+  }
+});
+
+/* ---------------------------
+   URL 參數鎖定模式（方便你做 QR code）
+   ?game=quiz|match|flash|spelling
+   ?dir=en2zh|zh2en
+   ?n=8
+   ?sec=2
+   --------------------------- */
+function applyParams(){
+  const p = new URLSearchParams(location.search);
+  const g = p.get("game");
+  const d = p.get("dir");
+  const n = p.get("n");
+  const sec = p.get("sec");
+
+  if(g && ["quiz","match","flash","spelling"].includes(g)) $("game").value=g;
+  if(d && ["en2zh","zh2en"].includes(d)) $("direction").value=d;
+  if(n && !isNaN(Number(n))){
+    const nn=clamp(Number(n),4,12);
+    $("roundSize").value=String(nn);
+  }
+  if(sec && !isNaN(Number(sec))){
+    $("sec").value=String(clamp(Number(sec),1,6));
+  }
+  setPanels($("game").value);
+}
+
+/* ---------------------------
+   Modal actions
+   --------------------------- */
+$("closeModal").addEventListener("click", closeModal);
+$("closeModal2").addEventListener("click", closeModal);
+$("playAgain").addEventListener("click", ()=>{
+  closeModal();
+  startRound();
+});
+
+// 點背景也可關閉（避免學生卡住）
+$("resultModal").addEventListener("click", (e)=>{
+  if(e.target === $("resultModal")) closeModal();
+});
+
+/* ---------------------------
+   Init
+   --------------------------- */
+applyParams();
+loadStats();
+setPanels($("game").value);
+$("next").disabled = true;
+</script>
+</body>
+</html>
